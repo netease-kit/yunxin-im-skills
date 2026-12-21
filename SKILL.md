@@ -1,6 +1,6 @@
 ---
 name: "yunxin-im-skills"
-description: "ROOT Skill for YunXin IM + IMUIKit. Invoke when user asks IM integration/API/signature across Android/iOS/Web/Flutter or asks YunXin IMUIKit usage."
+description: "ROOT Skill for YunXin IM + IMUIKit. Invoke when user asks IM integration/API/signature across Android/iOS/Web/Flutter/HarmonyOS/uni-app/Electron/uni-app x or asks YunXin IMUIKit usage."
 ---
 
 # YunXin Skills (ROOT)
@@ -49,8 +49,13 @@ description: "ROOT Skill for YunXin IM + IMUIKit. Invoke when user asks IM integ
 
 ### platform（平台）
 
-- UI 组件：android / ios / react / flutter / vue / h5_vue3 / h5_react / miniapp_wx / electron / uniapp
-- 底层 SDK：android / ios / web / flutter / node / pc / harmony
+- UI 组件：android / ios / react / flutter / vue / h5_vue3 / h5_react / miniapp_wx / electron / uniapp / harmony
+- uni-app x UI 需求：先读 `im/uikit/reference/uniappx/integration.md`，确认现有 UI 资源与 SDK/API Demo 的范围。
+- 底层 SDK 本地目录：android / ios / web / flutter / node / pc / harmony / uniapp / uniappx
+- HarmonyOS / 鸿蒙原生 / ArkTS 映射 `harmony`；传统 uni-app 映射 `uniapp`；uni-app x / uniappx / uni-app-x / UTS 映射 `uniappx`；Electron 的 `node-nim` 映射 `node`。
+- 框架与编译目标分开判断，uni-app x 编译鸿蒙仍走 `uniappx`。本地目录名不代表 MCP 已支持同名参数枚举。
+
+接入请求先读 [平台接入与示例索引](im/reference/platform-integration.md)，再按实际平台读取相应 `integration.md`。
 
 ## 工具总表（YunXin MCP Server）
 
@@ -69,7 +74,7 @@ description: "ROOT Skill for YunXin IM + IMUIKit. Invoke when user asks IM integ
 1) 文档优先：默认使用本仓库 `im/**/reference/**` 文档镜像作为依据输出  
 2) 按需校验：若 MCP 可用，可用 `imuikit_doc/imsdk_doc` 复核文档或补充细节  
 3) 签名精确：仅当用户需要“方法签名/参数/返回值精确查询”时调用 `nim_sdk_*`  
-4) 无 MCP 兜底：若 MCP 不可用且用户仍追问接口细节，返回能命中的 SDK Service 相关文档集合，并提示需后续接入 MCP 复核签名  
+4) 无 MCP 兜底：使用相应平台的参考文档、示例和已安装依赖类型；签名仍未确认时说明具体缺项，避免猜测或跨平台套用
 5) 最小化：先给最小可用方案，扩展功能必须由用户明确要求
 
 ## 进入 IM 域

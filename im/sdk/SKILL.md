@@ -35,14 +35,18 @@ English:
 
 参数：
 
-- `framework`：android / ios / web / flutter / node / pc / harmony
+- 本地文档目录：android / ios / web / flutter / node / pc / harmony / uniapp / uniappx
+- `imsdk_doc` 的 framework 以运行时 schema 为准，现有约定为 android / ios / web / flutter / node / pc / harmony。新增本地目录不自动扩展 MCP。
 - `topic`：initialization / login_logout / local_conversation / history_message / send_receive_message / cloud_conversation / user_status_subscription / user_profile / friend_relationship / block_list / api_reference
 
 平台映射（用户口语 → framework）：
 
-- 用户说 Web/H5/Vue/uni-app/小程序：统一用 `framework=web`
-- 用户说 Electron：能力实现通常仍用 `framework=web` 或 `framework=node`（以用户明确诉求为准）
-- 用户说 Windows/macOS 桌面端：用 `framework=pc`
+- Web/H5/Vue/小程序使用 `web`。
+- HarmonyOS / 鸿蒙原生 / ArkTS 使用 `harmony`，先读 [接入文档](reference/harmony/integration.md)。
+- uni-app 使用本地 `uniapp`，先读 [接入文档](reference/uniapp/integration.md)，需要服务能力时下钻 `web`，MCP 文档查询映射 `framework=web`。
+- Electron 的 `node-nim` 使用 `node`，先读 [接入文档](reference/node/integration.md)，初始化 topic 为 `electron_initialization`。仅当项目实际采用 Web SDK 时走 `web`。
+- uni-app x / uniappx / uni-app-x / UTS 使用本地 `uniappx`，先读 [接入文档](reference/uniappx/integration.md)。依赖为 `@/uni_modules/nim-uts-sdk`，按插件类型查签名，不映射成 Web SDK。
+- Windows/macOS 原生 C++ 使用 `pc`。Electron / Flutter / uni-app 编译成桌面端时按实际框架路由。
 
 英文示例问句：
 
@@ -51,9 +55,9 @@ English:
 - "How to send custom messages on Android?"
 - "How to manage friend relationship and block list on Node?"
 
-## 必须链路：签名查询（写代码或问签名时）
+## 签名查询与代码依据
 
-当需要写代码或用户问“方法签名/参数/返回值”时，必须按顺序调用：
+需要精确签名且 MCP 的 schema 支持目标框架时，按顺序调用：
 
 1) `nim_sdk_search_symbols`（先找到类/成员）
 2) `nim_sdk_list_members`（列出类的 methods/fields，拿到准确签名）
@@ -66,8 +70,10 @@ English:
 歧义兜底（强制）：
 
 - 若用户提到“页面/组件/路由/IMUIKit”，先提示这是 UI 组件问题并引导到 IMUIKit Skill；本 Skill 仅处理底层接口与签名。
-- 若检测到 MCP 可用：签名必须走 `nim_sdk_search_symbols` → `nim_sdk_list_members`。
-- 若没有 MCP：返回“同 framework 下能命中的 Service 文档集合”（例如 `login_logout / send_receive_message / history_message / local_conversation / cloud_conversation` 等 topic 文档），并提示需接入 MCP 才能精确确认签名。
+- MCP 支持目标框架时，通过 `nim_sdk_search_symbols` → `nim_sdk_list_members` 复核签名。
+- MCP 不支持或不可用时，使用同平台 Service 文档、随附示例和所选依赖的类型声明。可基于已确认的接口给出接入代码。
+- 不把 `harmony`、`node`、`uniappx` 传给当前仅接受 android / flutter / web / ios 的签名工具，也不以 Android / Web 签名替代 UTS 桥接签名。仍有不确定接口时明确说明具体项目，不阻塞已核实的安装与初始化步骤。
+- 接入请求给出实际仓库、依赖、凭据配置位置、启动方式和验证结果。初始化成功后再登录；只有完成设备上的收发验证才能报告运行成功。
 
 Service 文档集合召回策略（无 MCP 时使用）：
 
@@ -86,5 +92,6 @@ Service 文档集合召回策略（无 MCP 时使用）：
 
 - 结论：给出应使用的 IMSDK topic 与关键接口名
 - 需要具体调用时：
-  - MCP 可用：先查签名，再给最小可运行代码片段
-  - 无 MCP：仅基于 Service 文档给出“可能的接口名/调用步骤”，并提示需要 MCP 复核签名
+  - MCP 支持目标框架时复核签名，再给最小代码。
+  - 其他情况用同平台文档、示例和依赖类型提供已确认代码，并标注尚未验证的运行环境。
+- 四个平台的示例与官方工程见 [平台接入索引](../reference/platform-integration.md)。

@@ -37,15 +37,18 @@ English:
 
 参数：
 
-- `platform`：android / ios / react / flutter / vue / h5_vue3 / h5_react / miniapp_wx / electron / uniapp
+- 本地目录：android / ios / react / flutter / vue / h5_vue3 / h5_react / miniapp_wx / electron / uniapp / harmony / uniappx
+- MCP 的 platform 参数以工具实际 schema 为准。新增本地文档不扩展服务端枚举。
 - `topic`：integration / initialization / login_logout / conversation / chat / contact / kit_config / faq（以及平台特有 topic）
 
 平台映射（用户口语 → platform / framework）：
 
 - 用户说 Web/H5/Vue3：UI 用 `platform=vue` 或 `platform=h5_vue3`；SDK 用 `framework=web`
-- 用户说 uni-app：UI 用 `platform=uniapp`；SDK 用 `framework=web`
+- 用户说 uni-app：UI 先读 [接入文档](reference/uniapp/integration.md)，SDK 先读本地 `uniapp`，通用能力用 `web`。
 - 用户说 小程序/微信小程序：UI 用 `platform=miniapp_wx`；SDK 用 `framework=web`
-- 用户说 Electron：UI 用 `platform=electron`；SDK 默认 `framework=web`（除非用户明确在问 Node 端能力/接口）
+- 用户说 Electron：UI 先读 [接入文档](reference/electron/integration.md)；依赖 `node-nim` 时 SDK 用 `node`。
+- 用户说 HarmonyOS / 鸿蒙原生 / ArkTS：UI 先读 [接入文档](reference/harmony/integration.md)，SDK 用 `harmony`。
+- 用户说 uni-app x / uniappx / UTS / `.uvue`：先读 [UI 接入范围](reference/uniappx/integration.md)，再转本地 `sdk/reference/uniappx`。先核实已有 UI 工程，避免把 SDK/API 测试页描述成完整 UIKit。
 
 英文示例问句：
 
@@ -76,9 +79,9 @@ English:
 - `framework`：android / ios / web / flutter / node / pc / harmony
 - `topic`：initialization / login_logout / local_conversation / history_message / send_receive_message / cloud_conversation / user_status_subscription / user_profile / friend_relationship / block_list / api_reference
 
-## 必须链路：签名查询（当需要写代码或用户问签名时）
+## 签名查询与代码依据
 
-当需要写代码或用户问“方法签名/参数/返回值”时，必须按顺序调用：
+需要精确签名且 MCP schema 支持目标框架时，按顺序调用：
 
 1) `nim_sdk_search_symbols`（先找到类/成员）
 2) `nim_sdk_list_members`（列出类的 methods/fields，拿到准确签名）
@@ -90,8 +93,9 @@ English:
 
 歧义兜底（强制）：
 
-- 如果检测到 MCP 可用：用户在 UI 问题中出现“接口/方法/参数/返回值/签名/错误码/代码怎么写”，必须先走 `nim_sdk_search_symbols` → `nim_sdk_list_members`，再输出代码。
-- 如果没有 MCP：返回能命中的 IMSDK Service 相关文档集合（同 framework 优先），并明确提示“当前无法做精确签名确认”。
+- MCP 支持目标框架时用 `nim_sdk_search_symbols` → `nim_sdk_list_members` 复核。
+- 目标框架不在工具 schema 内或 MCP 不可用时，使用同平台文档、示例和本地类型声明，明确尚未确认的接口。避免用其他框架签名拼接代码。
+- HarmonyOS、uni-app、Electron、uni-app x 的接入先读 [平台索引](../reference/platform-integration.md)。代码可基于已确认的来源提供，设备验证状态单独说明。
 
 Service 文档集合召回策略（无 MCP 时使用）：
 
@@ -106,4 +110,4 @@ Service 文档集合召回策略（无 MCP 时使用）：
 
 - 先给 UI 集成路径（平台 + topic）
 - 需要实现细节时再给 IMSDK topic
-- 需要代码时先查签名，再给最小可运行代码片段
+- 需要代码时按上述依据复核接口，再给最小示例，并说明实际完成的验证。

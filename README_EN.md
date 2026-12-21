@@ -2,14 +2,14 @@
 
 English | 中文
 
-This repository provides YunXin IM Skills (covering IMUIKit UI components and the IMSDK core SDK) for Android / iOS / Web / Flutter. Describe what you want, and your AI assistant will follow a strict workflow based on the reference docs shipped with this repo.
+This repository provides YunXin IM Skills (covering IMUIKit UI components and the IMSDK core SDK) for Android / iOS / Web / Flutter / HarmonyOS / uni-app / Electron / uni-app x. Describe what you want, and your AI assistant will follow a strict workflow based on the reference docs shipped with this repo.
 
 ## Quick Start
 
 1) Install Skills (recommended: clone the repo)
 
 ```bash
-git clone <YOUR_GIT_REPO_URL> ~/.skills/yunxin-im-skills
+git clone https://github.com/netease-kit/yunxin-im-skills.git ~/.skills/yunxin-im-skills
 ```
 
 2) Configure the Skills path in your AI IDE
@@ -89,3 +89,14 @@ When you describe a requirement, the AI assistant will:
 - Verify the skill source path is correct and accessible
 - Ensure `SKILL.md` exists in the repo root
 - Restart the IDE
+
+## HarmonyOS, uni-app, Electron and uni-app x
+
+See the [platform integration and sample index](im/reference/platform-integration.md) for SDK and UI entry points, upstream demos, copyable examples and verification steps.
+
+- [HarmonyOS SDK](im/sdk/reference/harmony/integration.md) and [UIKit](im/uikit/reference/harmony/integration.md)
+- [uni-app SDK](im/sdk/reference/uniapp/integration.md) and [UIKit](im/uikit/reference/uniapp/integration.md)
+- [Electron SDK](im/sdk/reference/node/integration.md) and [UIKit](im/uikit/reference/electron/integration.md)
+- [uni-app x SDK](im/sdk/reference/uniappx/integration.md) and [UI scope](im/uikit/reference/uniappx/integration.md)
+
+The examples require your own test credentials. Native builds and two-way messaging must be verified on the target platform. The current uni-app x API demo also requires a matching plugin installation. Local reference directory names do not expand MCP tool schemas.

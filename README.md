@@ -1,13 +1,13 @@
 English | 中文
 
-本仓库是云信 IM 的 Skills 仓库（包含 UI 组件 IMUIKit 与底层 IMSDK 的文档与工作流），覆盖 Android / iOS / Web / Flutter 等多平台。你只需要描述需求，AI 助手会按固定工作流基于本仓库的参考文档输出集成步骤与示例。
+本仓库是云信 IM 的 Skills 仓库（包含 UI 组件 IMUIKit 与底层 IMSDK 的文档与工作流），覆盖 Android / iOS / Web / Flutter / HarmonyOS / uni-app / Electron / uni-app x 等多平台。你只需要描述需求，AI 助手会按固定工作流基于本仓库的参考文档输出集成步骤与示例。
 
 ## 快速开始
 
 1) 安装 Skills（推荐：克隆仓库）
 
 ```bash
-git clone <YOUR_GIT_REPO_URL> ~/.skills/yunxin-im-skills
+git clone https://github.com/netease-kit/yunxin-im-skills.git ~/.skills/yunxin-im-skills
 ```
 
 2) 在 AI IDE 中配置 Skills 路径
@@ -63,6 +63,19 @@ git clone <YOUR_GIT_REPO_URL> ~/.skills/yunxin-im-skills
     - `im/sdk/reference/index.md`
     - `im/reference/coverage.md`
 
+## HarmonyOS、uni-app、Electron 与 uni-app x
+
+[平台接入与示例索引](im/reference/platform-integration.md) 提供四个平台的 SDK / UIKit 入口、官方 Demo、可复制代码和验证步骤。
+
+| 平台 | SDK 接入 | UIKit 接入 |
+| --- | --- | --- |
+| HarmonyOS | [ArkTS 接入](im/sdk/reference/harmony/integration.md) | [UIKit 与 Demo](im/uikit/reference/harmony/integration.md) |
+| uni-app | [专用 JS SDK 产物](im/sdk/reference/uniapp/integration.md) | [Vue2 / Vue3 Demo](im/uikit/reference/uniapp/integration.md) |
+| Electron | [node-nim 与最小 Demo](im/sdk/reference/node/integration.md) | [桌面 UIKit Demo](im/uikit/reference/electron/integration.md) |
+| uni-app x / UTS | [UTS 插件与示例页面](im/sdk/reference/uniappx/integration.md) | [UI 接入范围](im/uikit/reference/uniappx/integration.md) |
+
+示例没有内置账号或 App Secret。需准备同一 AppKey 下的测试账号，在实际目标设备验证登录与双向消息。uni-app x 当前官方 API Demo 还需安装匹配版本的插件，详见其接入文档。
+
 ## 使用示例
 
 - Android 集成 IMUIKit：  
@@ -89,3 +102,11 @@ git clone <YOUR_GIT_REPO_URL> ~/.skills/yunxin-im-skills
 - 确认 skills 路径配置正确且可访问
 - 确认仓库根目录存在 `SKILL.md`
 - 重启 IDE
+
+## 示例校验
+
+```bash
+node --test tests/platform-samples.test.cjs
+```
+
+测试使用替身验证 Electron / uni-app 示例的初始化顺序、登录失败清理、文本收发调用和监听释放，不连接真实账号。HarmonyOS / UTS 示例还需在对应工具链和设备上编译及验证。

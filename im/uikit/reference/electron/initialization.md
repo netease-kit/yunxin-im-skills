@@ -1,5 +1,7 @@
 # 集成 UIKit（Vue 3）
 
+当前官方源码、运行命令、配置和验证步骤见 [Electron UIKit 接入与验证](integration.md)。下文依赖版本属于镜像记录，接入时与所选源码版本保持一致。
+
 > 更新时间：2026/03/26 14:05:11
 
 网易云信 IM UIKit 是基于网易云信 IM SDK（简称 NIM SDK）开发的一款即时通讯 UI 组件库，功能涵盖了聊天、会话、群管理等。本文介绍如何集成基于 Vue 3 框架开发的 IM Electron UIKit。

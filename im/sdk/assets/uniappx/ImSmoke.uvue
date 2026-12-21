@@ -1,0 +1,140 @@
+<template>
+  <view class="page">
+    <input v-model="appKey" placeholder="AppKey" :disabled="busy || loggedIn" />
+    <input v-model="accountId" placeholder="测试账号 ID" :disabled="busy || loggedIn" />
+    <input v-model="token" placeholder="测试 token" :password="true" :disabled="busy || loggedIn" />
+    <button :disabled="busy || loggedIn" @click="connect">初始化并登录</button>
+    <input v-model="conversationId" placeholder="当前账号的有效会话 ID" />
+    <input v-model="text" placeholder="文本消息" />
+    <button :disabled="busy || !loggedIn" @click="send">发送文本</button>
+    <button :disabled="busy || !loggedIn" @click="logout">退出账号</button>
+    <text>{{ status }}</text>
+    <text>收到消息数量 {{ receivedCount }}</text>
+    <text>{{ lastText }}</text>
+  </view>
+</template>
+
+<script setup lang="uts">
+import {
+  V2NIMLoginService,
+  V2NIMMessageService,
+  V2NIMMessageCreate,
+  V2NIMMessage,
+  V2NIMMessageListener
+} from '@/uni_modules/nim-uts-sdk'
+import { ensureInitialized } from './sdk-state.uts'
+
+const appKey = ref('')
+const accountId = ref('')
+const token = ref('')
+const conversationId = ref('')
+const text = ref('uni-app x IM smoke check')
+const status = ref('请填写同一应用下的测试账号')
+const receivedCount = ref(0)
+const lastText = ref('')
+const busy = ref(false)
+const loggedIn = ref(false)
+let loginService: V2NIMLoginService | null = null
+let messageService: V2NIMMessageService | null = null
+let listening: boolean = false
+
+const listener: V2NIMMessageListener = {
+  onReceiveMessages(messages: V2NIMMessage[]) {
+    receivedCount.value += messages.length
+    if (messages.length > 0) lastText.value = messages[0].text
+  }
+}
+
+function detach() {
+  if (listening && messageService != null) {
+    messageService!.removeMessageListener(listener)
+    listening = false
+  }
+}
+
+async function connect() {
+  if (busy.value || loggedIn.value) return
+  if (appKey.value.length == 0 || accountId.value.length == 0 || token.value.length == 0) {
+    status.value = '请补齐 AppKey、账号和 token'
+    return
+  }
+  busy.value = true
+  try {
+    const initialized = await ensureInitialized(appKey.value)
+    if (!initialized) {
+      status.value = '初始化失败，或进程已使用其他 AppKey，请核对后重启'
+      return
+    }
+    if (loginService == null) loginService = new V2NIMLoginService()
+    if (messageService == null) messageService = new V2NIMMessageService()
+    if (!listening) {
+      messageService!.addMessageListener(listener)
+      listening = true
+    }
+    const result = await loginService!.login(accountId.value, token.value, {
+      authType: 0,
+      syncLevel: 0
+    })
+    loggedIn.value = result.code == 200
+    status.value = loggedIn.value ? '登录成功' : '登录失败 ' + result.code.toString()
+    if (!loggedIn.value) detach()
+  } catch (error) {
+    detach()
+    status.value = '初始化或登录异常，请检查插件和账号配置'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function send() {
+  if (busy.value || !loggedIn.value || messageService == null) return
+  if (conversationId.value.length == 0 || text.value.length == 0) {
+    status.value = '请填写会话 ID 和消息'
+    return
+  }
+  busy.value = true
+  try {
+    const message = new V2NIMMessageCreate().createTextMessage(text.value)
+    if (message == null) {
+      status.value = '创建消息失败'
+      return
+    }
+    const result = await messageService!.sendMessage(message, conversationId.value, null, null)
+    status.value = result.code == 200 ? '发送成功，请在另一端核对文本' : '发送失败 ' + result.code.toString()
+  } catch (error) {
+    status.value = '发送异常，请检查登录状态和会话 ID'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function logout() {
+  if (busy.value || loginService == null) return
+  busy.value = true
+  try {
+    const result = await loginService!.logout()
+    if (result.code == 200) {
+      detach()
+      loggedIn.value = false
+      token.value = ''
+      status.value = '已退出'
+    } else {
+      status.value = '退出失败 ' + result.code.toString()
+    }
+  } catch (error) {
+    status.value = '退出异常，请重试'
+  } finally {
+    busy.value = false
+  }
+}
+
+// Page teardown removes UI listeners. Account logout is an explicit action.
+onUnload(() => { detach() })
+</script>
+
+<style>
+.page { padding: 24px; }
+input { height: 44px; margin-bottom: 12px; border-bottom-width: 1px; border-bottom-color: #ddd; }
+button { margin-bottom: 12px; }
+text { margin-bottom: 12px; }
+</style>

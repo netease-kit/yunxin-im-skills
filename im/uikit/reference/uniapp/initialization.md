@@ -1,5 +1,7 @@
 # uni-app UIKit 集成指南
 
+新接入先读 [当前源码接入与验证](integration.md)，选择 Vue2 / Vue3 对应子工程。下文保留旧版示例，其中 `pages/NEUIKit`、Store 与依赖版本应对照实际 checkout 调整，当前 Vue3 入口为 `components/NEUIKit/utils/init.ts`。
+
 ## 第一步：创建 uni-app 项目
 
 在 HBuilderX IDE 环境中，创建 uni-app 项目。详细步骤请参考《uni-app 官网文档》通过 HBuilderX 可视化界面。

@@ -1,0 +1,12 @@
+import { initNIMSDKJson } from '@/uni_modules/nim-uts-sdk'
+
+// Process-local state for the single-page example. Do not persist this flag.
+let initializedAppKey: string = ''
+
+export async function ensureInitialized(appKey: string): Promise<boolean> {
+  if (initializedAppKey.length > 0) return initializedAppKey == appKey
+  const result = await initNIMSDKJson({ appKey: appKey } as UTSJSONObject)
+  if (result.code != 200) return false
+  initializedAppKey = appKey
+  return true
+}

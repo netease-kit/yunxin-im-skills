@@ -1,5 +1,7 @@
 本文介绍如何初始化适配 Node.js/Electron 的 V10 系列网易云信即时通讯 SDK（简称 NIM SDK）。
 
+完整安装、最小 SDK Demo、文本收发与验证流程见 [Electron 接入与验证](integration.md)。
+
 ## 调用时机
 
 对 NIM SDK 进行初始化的时机，是在调用各项即时通讯功能之前。一般情况下，在应用的生命周期内，仅需进行一次初始化。
@@ -68,9 +70,11 @@ v2.getLoginService()
 ### 示例代码
 
 ```js
-const { v2 } = require('node-nim')
+const { V2NIMClient } = require('node-nim')
 // or
-import { v2 } from 'node-nim'
+// import { V2NIMClient } from 'node-nim'
+
+const v2 = new V2NIMClient()
 
 // 初始化 SDK 并校验返回值
 const result = v2.init({
